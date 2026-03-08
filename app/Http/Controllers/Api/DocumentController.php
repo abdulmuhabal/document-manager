@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class DocumentController extends Controller
 {
@@ -25,6 +26,7 @@ class DocumentController extends Controller
         $path = $file->store('documents', 'public');
 
         $document = Document::create([
+            'folder_id' => $validated['folder_id'] ?? null,
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'file_path' => $path,
@@ -47,6 +49,7 @@ class DocumentController extends Controller
         $payload = [
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
+            'folder_id' => $validated['folder_id'] ?? null,
         ];
 
         if (isset($validated['file'])) {
@@ -86,6 +89,7 @@ class DocumentController extends Controller
         return [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'folder_id' => ['nullable', 'integer', Rule::exists('folders', 'id')],
             'file' => $fileRules,
         ];
     }
@@ -99,6 +103,7 @@ class DocumentController extends Controller
             'id' => $document->id,
             'title' => $document->title,
             'description' => $document->description,
+            'folder_id' => $document->folder_id,
             'mime_type' => $document->mime_type,
             'file_size' => $document->file_size,
             'api_url' => route('api.documents.show', $document),
